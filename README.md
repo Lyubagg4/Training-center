@@ -4,10 +4,12 @@
 
 - **КР1** — консольное приложение (`org.example.Main`) + PostgreSQL
 - **КР2** — настольное JavaFX-приложение (`org.example.fx.TrainingCentreFxApplication`) с подключением к той же базе через JDBC
+- **КР3** — REST backend Spring Boot (`backend/`): PostgreSQL, Flyway, Spring Security + JWT, Swagger, Docker Compose, статический web-интерфейс. REST API используется Android-приложением из КР4
 
 ## Стек
 
-Java 21 · JavaFX 21 · Maven · PostgreSQL 18 · JDBC · Docker Compose · Apache POI (экспорт в .xlsx)
+- КР1/КР2: Java 21 · JavaFX 21 · JDBC · Apache POI
+- КР3 backend: Spring Boot 3.5 · Spring Security + JWT · Spring Data JPA · Flyway · PostgreSQL 17 · springdoc-openapi · Commons CSV · Docker Compose
 
 ## Структура
 
@@ -76,3 +78,68 @@ JavaFX-приложение стучится на `jdbc:postgresql://localhost:5
   заявок на слушателя);
 - валидация ввода в формах, понятные сообщения об ошибках, статус подключения
   к базе в нижней панели главного окна.
+
+## КР3 — backend REST API (каталог `backend/`)
+
+### Предметная модель (перенос Student Hub на тему «Учебный центр»)
+
+| Student Hub (пример) | Учебный центр (КР3) |
+|---|---|
+| Student | `TrainingApplication` — заявка на обучение |
+| StudyGroup | `Course` — справочник учебных программ (+ форма обучения из КР1) |
+| StudentStatus | `ApplicationStatus`: NEW / UNDER_REVIEW / APPROVED / REJECTED / CANCELLED |
+| RiskLevel | `PriorityLevel` — вычисляемый приоритет обработки заявки |
+| StudentNote | `ApplicationNote` — заметка менеджера |
+| student_tag | `application_tag` — теги заявки |
+| Роли VIEWER / TEACHER / ADMIN | VIEWER (просмотр) / MANAGER (редактирование) / ADMIN |
+
+Вычисляемый показатель — приоритет обработки заявки (`PriorityCalculator`):
+
+- APPROVED / REJECTED / CANCELLED → `NOT_APPLICABLE` (заявка завершена);
+- платная заявка ≥ 120 часов → `CRITICAL`;
+- платная или программа ≥ 120 часов → `HIGH`;
+- программа ≥ 40 часов → `MEDIUM`;
+- иначе → `LOW`.
+
+### Структура backend
+
+| Пакет | Назначение |
+|---|---|
+| `controller` | REST-контроллеры |
+| `service` | Бизнес-логика и транзакции |
+| `repository` | Spring Data JPA |
+| `domain` | JPA-сущности и enum |
+| `dto` | Входные/выходные модели REST API |
+| `security` | JWT, роли, текущий пользователь, пароли |
+| `filter` | Умный поиск и безопасная фильтрация (Specification API) |
+| `error` | Единая обработка ошибок |
+| `config` | Spring Security, OpenAPI, параметры приложения |
+| `db/migration` | SQL-миграции Flyway |
+
+### Запуск
+
+Нужны: Docker, JDK 21+, Maven 3.9+. Из корня проекта:
+
+```bash
+# 1. .env уже создан (скопирован с .env.example и заполнен секретами)
+./backend/start-compose.sh          # macOS/Linux
+# Windows: powershell -ExecutionPolicy Bypass -File .\backend\start-compose.ps1
+# Прямой вариант:
+docker compose --env-file .env -f backend/docker-compose.yml up -d --wait
+```
+
+| Адрес | Назначение |
+|---|---|
+| http://localhost:8080/ | Web-интерфейс |
+| http://localhost:8080/swagger-ui.html | Swagger UI (только администратор) |
+| http://localhost:8080/api | REST API (для КР4/Android) |
+| http://localhost:8080/actuator/health | Health |
+| jdbc:postgresql://localhost:55433/training_centre | PostgreSQL |
+
+Логин администратора и пароли задаются в корневом `.env`
+(`BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD`); после первого входа
+система требует заменить временный пароль.
+
+Тесты: `cd backend && mvn test` (smoke-тест контекста, бизнес-правило
+приоритета, умный фильтр, политика паролей — на H2).
+

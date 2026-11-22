@@ -5,7 +5,10 @@ import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Properties;
+import java.util.Scanner;
 
 public class DatabaseManager {
 
@@ -61,5 +64,19 @@ public class DatabaseManager {
 
     public static String getUrl() {
         return URL;
+    }
+}
+
+
+
+class Hello {
+    public static void main(String[] args) {
+        System.out.println(args);
+        Scanner scanner = new Scanner(System.in);
+        Map<Integer, Integer> map = new HashMap<>();
+        for (int i = 0; i<4; i++) {
+            map.put(scanner.nextInt(), i);
+        }
+        System.out.println(map);
     }
 }
