@@ -5,6 +5,7 @@
 - **КР1** — консольное приложение (`org.example.Main`) + PostgreSQL
 - **КР2** — настольное JavaFX-приложение (`org.example.fx.TrainingCentreFxApplication`) с подключением к той же базе через JDBC
 - **КР3** — REST backend Spring Boot (`backend/`): PostgreSQL, Flyway, Spring Security + JWT, Swagger, Docker Compose, статический web-интерфейс. REST API используется Android-приложением из КР4
+- **КР4** — Android-приложение на Java (`android-client/`): Retrofit + OkHttp, JWT-аутентификация с зашифрованным refresh-токеном, аналитика, заявки с умным фильтром и пагинацией, заметки, массовые операции, CSV-импорт/экспорт, справочник курсов, пользователи и аудит
 
 ## Стек
 
@@ -142,4 +143,53 @@ docker compose --env-file .env -f backend/docker-compose.yml up -d --wait
 
 Тесты: `cd backend && mvn test` (smoke-тест контекста, бизнес-правило
 приоритета, умный фильтр, политика паролей — на H2).
+
+## КР4 — Android-приложение (каталог `android-client/`)
+
+Нативный Android-клиент на **Java**, работающий с REST API КР3 через
+Retrofit + OkHttp + Gson. PostgreSQL и JDBC в Android-клиенте не используются:
+вся работа с данными идёт через backend по HTTP.
+
+### Стек
+
+AGP 8.13.2 · Gradle 8.13 · compileSdk 37 · targetSdk 35 · minSdk 26 · Java 17 ·
+AppCompat / Material / RecyclerView / SwipeRefreshLayout · Retrofit 2.11 ·
+OkHttp 4.12 · Gson 2.11 · JUnit 4.
+
+### Структура
+
+| Каталог или класс | Назначение |
+|---|---|
+| `model` (`ApiModels`) | DTO REST API |
+| `net` (`TrainingCentreApi`) | Retrofit-контракт всех endpoint-методов |
+| `net` (`ApiProvider`, `AuthInterceptor`, `RefreshAuthenticator`, `ApiErrorUtil`) | OkHttp, Bearer JWT + correlation ID, refresh после 401, разбор ошибок |
+| `security` (`SessionManager`, `EncryptedTokenStore`) | Сессия; refresh-токен зашифрован AES/GCM ключом из Android Keystore |
+| `ui` | Activity: вход, меню, аналитика, список заявок, карточка, форма, справочник курсов, пользователи, аудит |
+| `ui/adapter` | RecyclerView-адаптеры (заявки, заметки, простые списки) |
+| `util` | Валидация пароля, маска телефона +7-999-999-99-99, локализация enum-кодов, SAF-работа с CSV |
+| `res/layout`, `res/menu`, `res/values` | Разметка, меню, строки, цвета, тема |
+
+### Безопасность сессии
+
+- вход выполняется с `clientType = NATIVE`, поэтому refresh-токен приходит в JSON, а не в cookie;
+- access JWT хранится только в памяти процесса;
+- refresh-токен шифруется AES/GCM (ключ в Android Keystore) и лежит в SharedPreferences только в зашифрованном виде;
+- OkHttp Authenticator синхронно обновляет пару токенов после 401 и повторяет запрос ровно один раз;
+- при выходе и неудачном refresh локальная сессия очищается;
+- release-сборка требует HTTPS (`usesCleartextTraffic=false`), HTTP разрешён только debug-манифесту и только для `10.0.2.2`/`localhost`/`127.0.0.1`.
+
+### Порядок запуска
+
+1. Запустить backend КР3 (см. выше) и проверить http://localhost:8080/actuator/health.
+2. Открыть каталог `android-client` в Android Studio и дождаться Gradle Sync.
+3. Запустить эмулятор и конфигурацию `app`. Debug-сборка использует
+   `http://10.0.2.2:8080/api/` (адрес компьютера из эмулятора; задаётся
+   свойством `TC_DEBUG_API_URL`).
+4. Для физического устройства: `adb reverse tcp:8080 tcp:8080` и свойство
+   `TC_DEBUG_API_URL=http://127.0.0.1:8080/api/`.
+
+Сборка APK из командной строки: `./gradlew assembleDebug`
+(результат — `app/build/outputs/apk/debug/`).
+Тесты: `./gradlew testDebugUnitTest` (правила пароля, телефонная маска,
+локализация статусов и ролей, форматирование часов).
 

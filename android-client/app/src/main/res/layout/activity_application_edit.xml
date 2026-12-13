@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/primary"
+        app:title="Карточка заявки"
+        app:titleTextColor="@android:color/white"
+        app:navigationIcon="@drawable/ic_arrow_back" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <EditText android:id="@+id/number" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Номер заявки" android:maxLength="100" />
+            <EditText android:id="@+id/participantName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Участник *" android:maxLength="200" android:inputType="textPersonName|textCapWords" />
+            <EditText android:id="@+id/email" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Email" android:inputType="textEmailAddress" android:maxLength="254" />
+            <EditText android:id="@+id/phone" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="+7-999-999-99-99" android:inputType="phone" android:maxLength="16" />
+            <EditText android:id="@+id/desiredStartDate" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Желаемая дата начала YYYY-MM-DD" android:inputType="date" />
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Курс" android:layout_marginTop="10dp" />
+            <Spinner android:id="@+id/course" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Статус" android:layout_marginTop="10dp" />
+            <Spinner android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+            <EditText
+                android:id="@+id/requestedHours"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Запрошенные часы 1–999 *"
+                android:inputType="numberDecimal" />
+
+            <CheckBox android:id="@+id/paid" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Платная заявка" />
+            <EditText android:id="@+id/tags" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Теги через запятую" android:maxLength="1000" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/save"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Сохранить"
+                android:layout_marginTop="18dp" />
+
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

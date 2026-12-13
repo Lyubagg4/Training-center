@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText android:id="@+id/courseCode" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Код курса *" android:maxLength="50" />
+    <EditText android:id="@+id/courseName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Название" android:maxLength="200" android:inputType="textCapSentences" />
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Форма обучения" android:layout_marginTop="10dp" />
+    <Spinner android:id="@+id/courseEducationType" android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <EditText android:id="@+id/courseDuration" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Длительность, часов (1–2000)" android:inputType="number" android:maxLength="4" />
+    <CheckBox android:id="@+id/courseActive" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Активный курс" />
+    <TextView android:id="@+id/courseError" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/danger" android:visibility="gone" />
+</LinearLayout>

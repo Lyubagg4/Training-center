@@ -66,17 +66,3 @@ public class DatabaseManager {
         return URL;
     }
 }
-
-
-
-class Hello {
-    public static void main(String[] args) {
-        System.out.println(args);
-        Scanner scanner = new Scanner(System.in);
-        Map<Integer, Integer> map = new HashMap<>();
-        for (int i = 0; i<4; i++) {
-            map.put(scanner.nextInt(), i);
-        }
-        System.out.println(map);
-    }
-}
